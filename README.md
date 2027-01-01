@@ -45,3 +45,5 @@ sudo systemctl disable --now victorkvm-relay.service victorkvm-id.service
 ```
 
 See [the roadmap](ROADMAP.md) for hardware and integration milestones.
+
+The [fleet integration plan](ROADMAP.md#5-fleet-integration-and-operating-modes) tracks portable hardware, private connectivity, power, phone control and recovery. Start with the private server checks above.
