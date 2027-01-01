@@ -27,6 +27,18 @@ Enter the printed **ID server**, **Relay server** and **Key** under Settings →
 
 ## Verify on hardware
 
+From a trusted checkout on the Pi, substitute your original address and allowed network. Run before and after a reboot.
+
+```bash
+sudo python3 health.py 192.168.50.2 192.168.50.0/24
+```
+
+The JSON report checks the address, installed files, systemd status, live firewall, listener names and identity file permissions. Compare `public_key_sha256` across boots. This hashes the trimmed public key text. It is a comparison value, never a client key. Keep reports private because the fingerprint identifies your server.
+
+Exit 0 means every local check passed. Exit 1 means a mismatch or an unavailable check. Exit 2 indicates invalid input or a fatal read error. The live comparison requires nft and util-linux unshare with network namespace support. Expected rules are loaded only in a temporary network namespace. The checker leaves host services and network rules unchanged. If the live filter fails, stop the servers until you verify the rules. A pass cannot establish client reachability, authentication, actual relay operation or protection by other firewall tables.
+
+For individual checks, use the following commands.
+
 ```bash
 sudo systemctl status victorkvm-{filter,id,relay} --no-pager
 sudo nft list table inet victorkvm

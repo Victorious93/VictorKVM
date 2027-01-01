@@ -1,0 +1,24 @@
+name: VictorKVM checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash -n install.sh && python3 -m unittest -v
+      - run: sudo apt-get update && sudo apt-get install -y nftables
+      - name: Compare real nftables in isolated networks
+        run: |
+          sudo unshare --net -- python3 - <<'PY'
+          from health import firewall, render, run
+          rules = render("192.168.50.2", "192.168.50.0/24")["victorkvm.nft"]
+          run("nft", "-f", "-", data=rules)
+          assert firewall(rules)
+          assert not firewall(rules.replace("50.0/24", "50.3/32"))
+          run("nft", "flush", "chain", "inet", "victorkvm", "input")
+          assert not firewall(rules)
+          PY

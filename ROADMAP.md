@@ -4,6 +4,7 @@
 
 - [x] Generate systemd units, a scoped nftables table and RustDeskV profile text.
 - [x] Add fresh ARM64 installation with pinned upstream archive digest.
+- [x] Add read-only JSON diagnostics for local server state, live filter drift and identity comparisons.
 - [ ] Verify on Zero 2 W and Pi 5. Record idle RAM, relay throughput, sustained temperature, power draw and reboot recovery. Test key mismatch, unauthorized network, filter failure and WAN loss.
 - [ ] Add offline package staging, safe upgrades, rollback and encrypted identity backup.
 
