@@ -6,11 +6,13 @@
 - [x] Add fresh ARM64 installation with pinned upstream archive digest.
 - [x] Add read-only JSON diagnostics for local server state, live filter drift and identity comparisons.
 - [ ] Verify on Zero 2 W and Pi 5. Record idle RAM, relay throughput, sustained temperature, power draw and reboot recovery. Test key mismatch, unauthorized network, filter failure and WAN loss.
-- [ ] Add offline package staging, safe upgrades, rollback and encrypted identity backup.
+- [x] Stage the server archive and scripts for offline installation on a prepared ARM64 OS.
+- [ ] Bundle OS dependencies, add safe upgrades, rollback and encrypted identity backup.
 
 ## 2. Portable desktop support
 
-- [ ] Add offline Wi-Fi hotspot and optional USB Ethernet using a data-capable OTG adapter. Check driver requirements on Windows and Linux. Test power loss and USB reconnect.
+- [x] Generate opt-in NetworkManager profiles for a static Wi-Fi hotspot or existing USB Ethernet gadget.
+- [ ] Add DHCP, gadget initialization and safe switching using a data-capable OTG adapter. Check driver requirements on Windows and Linux. Test power loss and USB reconnect.
 - [ ] Offer a read-only portable support volume with signed clients. Require explicit launch and approval on new PCs. Support reconnect only on enrolled machines with revocation and visible session status.
 - [ ] Add separate Home and Portable profiles to RustDeskV with verified QR pairing. Keep the home Pi 5 available for PyraClaw, VictorLinux coordination and supported Wake-on-LAN targets. Use VictorMesh for private routing and VictorSuite for independently authorized terminal sessions.
 

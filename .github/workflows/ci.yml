@@ -22,3 +22,29 @@ jobs:
           run("nft", "flush", "chain", "inet", "victorkvm", "input")
           assert not firewall(rules)
           PY
+  portable:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y network-manager
+      - name: Parse disposable profiles and build offline kit
+        run: |
+          bash -n bundle.sh
+          for mode in usb hotspot; do
+            python3 portable.py "$mode"
+            nmcli --offline connection modify connection.autoconnect no < "victorkvm-$mode.nmconnection" > /dev/null
+          done
+          bash bundle.sh
+          tar -xzf victorkvm-arm64.tar.gz
+          cd victorkvm-arm64
+          test -z "$(find . -name '*.nmconnection')"
+          sha256sum -c SHA256SUMS
+          sudo unshare --net -- python3 server_asset.py checked.zip --offline server.zip
+          cmp server.zip checked.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: victorkvm-arm64
+          path: victorkvm-arm64.tar.gz
+          if-no-files-found: error
