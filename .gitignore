@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 id_ed25519*
 *.sqlite*
+
+*.nmconnection
+victorkvm-arm64.tar.gz
+server.zip
+build.????????/

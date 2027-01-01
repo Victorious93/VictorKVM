@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run as a regular user from a trusted checkout on a dedicated Pi.
 set -euo pipefail
-[[ $# == 2 && $EUID != 0 && $(dpkg --print-architecture) == arm64 ]] || {
-    echo "Run as a regular user on arm64: bash install.sh PI_IP CLIENT_CIDR" >&2
+[[ ( $# == 2 || ( $# == 3 && ${3:-} == --offline ) ) && $EUID != 0 && $(dpkg --print-architecture) == arm64 ]] || {
+    echo "Run as a regular user on arm64: bash install.sh PI_IP CLIENT_CIDR [--offline]" >&2
     exit 1
 }
 cd "$(dirname "$0")"
@@ -18,15 +18,19 @@ if getent passwd victorkvm >/dev/null || getent group victorkvm >/dev/null; then
 fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp victorkvm.py "$work/"
+source_dir=$PWD
+cp victorkvm.py server_asset.py "$work/"
 cd "$work"
 python3 victorkvm.py "$1" "$2"
 ip -4 -o addr show | awk '{split($4,a,"/"); print a[1]}' | grep -Fxq "$1" || {
     echo "Pi does not own $1" >&2; exit 1
 }
 sudo /usr/sbin/nft -c -f generated/victorkvm.nft
-curl -fLsS --proto '=https' -o server.zip https://github.com/rustdesk/rustdesk-server/releases/download/1.1.16/rustdesk-server-linux-arm64v8.zip
-echo '6a4ae3c5ca257a4278ded72fd17eb2ca4eeb0356a5425e63a3e7fcb0ec6c155c  server.zip' | sha256sum -c -
+if [[ ${3:-} == --offline ]]; then
+    python3 server_asset.py server.zip --offline "$source_dir/server.zip"
+else
+    python3 server_asset.py server.zip
+fi
 unzip -jq server.zip '*/hbbs' '*/hbbr' || {
     # Some releases place the executables at archive root.
     unzip -jqo server.zip hbbs hbbr
